@@ -43,6 +43,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
     if (empty) empty.hidden = n > 0;
     $$('.filter', bar).forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.filter === cat ? 'true' : 'false'); });
     const banner = $('[data-graphic-banner]'); if (banner) banner.hidden = cat !== 'graphic';
+    const mbanner = $('[data-motion-banner]'); if (mbanner) mbanner.hidden = cat !== 'motion';
   }
   bar.addEventListener('click', function (e) {
     const b = e.target.closest('.filter'); if (!b) return;
@@ -52,6 +53,47 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
   });
   const q = new URLSearchParams(location.search).get('category');
   apply(q && $$('.filter', bar).some(function (b) { return b.dataset.filter === q; }) ? q : 'all');
+})();
+
+/* ---- motion previews ----
+   Poster first; a clip is fetched only when it is about to be seen. With a mouse
+   a card plays while hovered or focused; on touch, while it is mostly on screen.
+   [data-autoplay] loops (case-study galleries) play in view on every device.
+   Reduced motion or Save-Data: nothing moves on its own — a play button does it. */
+(function motionPreviews() {
+  const vids = $$('video.pvid[data-src]'); if (!vids.length) return;
+  const conn = navigator.connection || {};
+  const lite = RM || conn.saveData === true;
+  const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  function play(v) { if (!v.getAttribute('src')) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function stop(v) { if (!v.paused) v.pause(); }
+  const watch = [];
+  vids.forEach(function (v) {
+    const holder = v.closest('.pc, figure') || v.parentElement;
+    const btn = holder.querySelector('.pvplay');
+    if (lite) {
+      if (!btn) return;
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        const on = v.paused; if (on) play(v); else stop(v);
+        btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        const i = btn.querySelector('i'); if (i) i.className = 'ti ' + (on ? 'ti-player-pause' : 'ti-player-play');
+      });
+      return;
+    }
+    if (hoverable && !v.hasAttribute('data-autoplay')) {
+      holder.addEventListener('pointerenter', function () { play(v); });
+      holder.addEventListener('pointerleave', function () { stop(v); });
+      holder.addEventListener('focusin', function () { play(v); });
+      holder.addEventListener('focusout', function () { stop(v); });
+    } else watch.push(v);
+  });
+  if (watch.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.6) play(e.target); else stop(e.target); });
+    }, { threshold: [0, 0.6] });
+    watch.forEach(function (v) { io.observe(v); });
+  }
 })();
 
 /* ---- toast (Artist Hub: types, icon, dismiss, hover-pause, max 3) ---- */
@@ -228,6 +270,21 @@ function liquidGroup(group, sel, activeSel) {
 const INDEX = [
   { k: 'Page', n: 'Home', s: 'shawon.art', u: 'index.html', g: 'linear-gradient(135deg,#a78bfa,#6d5efc)' },
   { k: 'Page', n: 'Work', s: 'Development · UI/UX · Graphic · Motion', u: 'work.html', g: 'linear-gradient(135deg,#6d5efc,#8b7cff)' },
+  { k: 'Page', n: 'Motion', s: 'Template packs for After Effects & Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Flapboard', s: 'Case study · 8 designs · 4K + Vertical', u: 'project-motion.html', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Keystroke', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Thermal', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Postmark', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Dicebox', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Popfold', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Splitframe', s: '16 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Asphalt Lettering', s: '21 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Clayworks Titles', s: '10 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Silverball Titles', s: '30 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Glass Notifications', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Chalkroom Cuts', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Word Match Cut', s: '3 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Retro Tape Titles', s: '3 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Page', n: 'Art', s: 'Photography · Painting', u: 'art.html', g: 'linear-gradient(135deg,#1e293b,#475569)' },
   { k: 'Page', n: 'Photography', s: 'All photography series', u: 'art-photography.html', g: 'linear-gradient(135deg,#1e293b,#334155)' },
   { k: 'Page', n: 'Painting', s: 'All painting series', u: 'art-painting.html', g: 'linear-gradient(135deg,#312e81,#4338ca)' },

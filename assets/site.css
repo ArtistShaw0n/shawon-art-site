@@ -794,6 +794,8 @@ main > .console:first-child{margin-top:72px}
   .linkbar{display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .linkbar:has(> :nth-child(4)){grid-template-columns:repeat(3,1fr)}
   .linkbar > :first-child{grid-column:1/-1}
+  .linkbar:not(:has(> :nth-child(3))){grid-template-columns:repeat(auto-fit,minmax(9.5rem,1fr))}
+  .linkbar:not(:has(> :nth-child(3))) > :first-child{grid-column:auto}
   .linkbar .chip{justify-content:center}
 }
 @media(min-width:1024px){
@@ -860,7 +862,7 @@ main > .console:first-child{margin-top:72px}
    a real photo drops into the same plate via --plate.
    ============================================================ */
 /* A+B · five crafts */
-.crafts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;align-items:start}
+.crafts{display:grid;grid-template-columns:repeat(6,1fr);gap:16px;align-items:start}
 .craft{display:flex;flex-direction:column;color:inherit;min-width:0}
 .craft .plate{position:relative;aspect-ratio:4/3;border-radius:16px;border:1px solid var(--line2);overflow:hidden;display:grid;place-items:center;background:#0d0d12}
 .craft .plate::before{content:"";position:absolute;inset:0;background:linear-gradient(150deg,var(--c1,#1e1b4b),var(--c2,#4338ca));transition:transform .5s cubic-bezier(.22,1,.36,1)}
@@ -1166,3 +1168,27 @@ a.brand{min-height:40px}
   .console .pills{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
   .console .pills .pill{white-space:nowrap}
 }
+
+/* ── Motion ───────────────────────────────────────────────────────────── */
+/* Work card whose cover is a looping preview. The poster sits underneath as the
+   cover image, so the card reads the same before a single byte of video loads. */
+.pgrid .pc .pcov-v{background:#0b0b10}
+.pgrid .pc .pcov-v .pvid{position:absolute;inset:0;z-index:1;width:100%;height:100%;object-fit:cover;display:block}
+.pvplay{position:absolute;z-index:2;right:10px;bottom:10px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;
+  color:#fff;background:rgba(12,12,16,.56);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);cursor:pointer}
+.pvplay i{font-size:16px}
+.pvplay:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pgrid .pc .pcgo:not(a){cursor:default}
+
+/* case study: the full preview with controls, then one loop per design */
+.embed.has-video{padding:0;background:#000;overflow:hidden}
+.embed.has-video > video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.mgal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.mgal figure{margin:0;position:relative}
+.mgal .mv{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#0b0b10}
+.mgal .mv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.mgal figcaption{margin-top:8px;font-family:'JetBrains Mono','Noto Sans Bengali',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+.dlist{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:4px}
+.dlist .pill{justify-content:center;white-space:nowrap}
+@media(max-width:639px){.mgal{grid-template-columns:minmax(0,1fr)}.dlist{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
