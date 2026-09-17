@@ -283,7 +283,7 @@ const INDEX = [
   { k: 'Motion', n: 'Silverball Titles', s: '30 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Motion', n: 'Glass Notifications', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Motion', n: 'Chalkroom Cuts', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Word Match Cut', s: '3 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: 'Mixtape', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Motion', n: 'Retro Tape Titles', s: '3 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Page', n: 'Art', s: 'Photography · Painting', u: 'art.html', g: 'linear-gradient(135deg,#1e293b,#475569)' },
   { k: 'Page', n: 'Photography', s: 'All photography series', u: 'art-photography.html', g: 'linear-gradient(135deg,#1e293b,#334155)' },
