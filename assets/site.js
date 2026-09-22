@@ -67,7 +67,20 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
   const hoverable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   function play(v) { if (!v.getAttribute('src')) v.src = v.dataset.src; const p = v.play(); if (p && p.catch) p.catch(function () {}); }
   function stop(v) { if (!v.paused) v.pause(); }
-  const watch = [];
+  const watch = [], gallery = [];
+  // Cover and poster are handed over only as a card nears the viewport: with
+  // fifty cards on screen, loading every picture up front costs about a megabyte.
+  const hand = function (v) {
+    const cov = v.closest('[data-cov]');
+    if (cov) { cov.style.setProperty('--cov', "url('" + cov.dataset.cov + "')"); delete cov.dataset.cov; }
+    if (v.dataset.poster) { v.poster = v.dataset.poster; delete v.dataset.poster; }
+  };
+  if ('IntersectionObserver' in window) {
+    const near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { hand(e.target); near.unobserve(e.target); } });
+    }, { rootMargin: '400px' });
+    vids.forEach(function (v) { near.observe(v); });
+  } else vids.forEach(hand);
   vids.forEach(function (v) {
     const holder = v.closest('.pc, figure') || v.parentElement;
     const btn = holder.querySelector('.pvplay');
@@ -86,13 +99,38 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function 
       holder.addEventListener('pointerleave', function () { stop(v); });
       holder.addEventListener('focusin', function () { play(v); });
       holder.addEventListener('focusout', function () { stop(v); });
-    } else watch.push(v);
+    } else if (v.hasAttribute('data-autoplay')) gallery.push(v);
+    else watch.push(v);
   });
+  if (gallery.length && 'IntersectionObserver' in window) {
+    // A case-study gallery is a handful of clips meant to run together.
+    const gio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.5) play(e.target); else stop(e.target); });
+    }, { threshold: [0, 0.5] });
+    gallery.forEach(function (v) { gio.observe(v); });
+  }
   if (watch.length && 'IntersectionObserver' in window) {
+    // Touch: nothing plays while the page is moving. Once scrolling stops, the
+    // card in front plays — one at a time — and any other loaded clip is dropped.
+    // A scroll past fifty cards therefore costs one clip, not fifty.
+    const ratio = new Map(); let idle = null;
+    function pick() {
+      let best = null, top = 0;
+      ratio.forEach(function (r, v) { if (r >= 0.6 && r > top) { top = r; best = v; } });
+      watch.forEach(function (v) {
+        if (v === best) return;
+        stop(v);
+        if (v.getAttribute('src')) { v.removeAttribute('src'); v.load(); }
+      });
+      if (best) play(best);
+    }
+    function later() { clearTimeout(idle); idle = setTimeout(pick, 420); }
     const io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) { if (e.isIntersecting && e.intersectionRatio >= 0.6) play(e.target); else stop(e.target); });
-    }, { threshold: [0, 0.6] });
+      entries.forEach(function (e) { ratio.set(e.target, e.intersectionRatio); });
+      later();
+    }, { threshold: [0, 0.3, 0.6, 0.9] });
     watch.forEach(function (v) { io.observe(v); });
+    window.addEventListener('scroll', later, { passive: true });
   }
 })();
 
@@ -270,42 +308,57 @@ function liquidGroup(group, sel, activeSel) {
 const INDEX = [
   { k: 'Page', n: 'Home', s: 'shawon.art', u: 'index.html', g: 'linear-gradient(135deg,#a78bfa,#6d5efc)' },
   { k: 'Page', n: 'Work', s: 'Development · UI/UX · Graphic · Motion', u: 'work.html', g: 'linear-gradient(135deg,#6d5efc,#8b7cff)' },
-  { k: 'Page', n: 'Motion', s: 'Template packs for After Effects & Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Page', n: 'Motion', s: '50 template packs for After Effects & Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Motion', n: 'Flapboard', s: 'Case study · 8 designs · 4K + Vertical', u: 'project-motion.html', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Keystroke', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Thermal', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Postmark', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Dicebox', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Popfold', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Splitframe', s: '16 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Asphalt Lettering', s: '21 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Clayworks Titles', s: '10 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Silverball Titles', s: '30 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Glass Notifications', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Chalkroom Cuts', s: '5 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Mixtape', s: '8 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Motion', n: 'Retro Tape Titles', s: '3 designs · coming soon', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
-  { k: 'Page', n: 'Art', s: 'Photography · Painting', u: 'art.html', g: 'linear-gradient(135deg,#1e293b,#475569)' },
-  { k: 'Page', n: 'Photography', s: 'All photography series', u: 'art-photography.html', g: 'linear-gradient(135deg,#1e293b,#334155)' },
-  { k: 'Page', n: 'Painting', s: 'All painting series', u: 'art-painting.html', g: 'linear-gradient(135deg,#312e81,#4338ca)' },
-  { k: 'Page', n: 'Writing', s: 'Essays & notes, as রাখাল', u: 'writing.html', g: 'linear-gradient(135deg,#0f172a,#6d5efc)' },
-  { k: 'Page', n: 'About', s: 'Bio · roles · now · resume', u: 'about.html', g: 'linear-gradient(135deg,#f4f4f6,#a3a3ae)' },
-  { k: 'Page', n: 'Contact', s: 'Projects · prints · anything', u: 'contact.html', g: 'linear-gradient(135deg,#d6ff4f,#84cc16)' },
-  { k: 'Page', n: 'Shop', s: 'linearterra · five marketplaces', u: 'shop.html', g: 'linear-gradient(135deg,#a78bfa,#6d5efc)' },
-  { k: 'Development', n: 'OnnoRokom ERP', s: 'OnnoRokom Projukti · ERP · 2026', u: 'project.html?slug=onnorokom-erp', g: 'linear-gradient(135deg,#0f2027,#2c5364)' },
-  { k: 'Development', n: 'OnnoRokom HRIS', s: 'OnnoRokom · HR system · 2026', u: 'project.html?slug=onnorokom-hris', g: 'linear-gradient(135deg,#4f46e5,#7c3aed,#d946ef)' },
-  { k: 'Development', n: 'Udvash–Unmesh E-Commerce', s: 'Udvash–Unmesh · E-commerce · 2026', u: 'https://udvash-unmesh-e-commerce.vercel.app', g: 'linear-gradient(135deg,#0f766e,#14b8a6)' },
-  { k: 'Development', n: 'Udvash–Unmesh App v1 / v2', s: 'Udvash–Unmesh · Mobile app · 2026', u: 'project.html?slug=udvash-unmesh-app', g: 'linear-gradient(135deg,#6366f1,#22d3ee)' },
-  { k: 'Development', n: 'Udvash–Unmesh AI', s: 'Udvash–Unmesh · AI · 2026', u: 'project.html?slug=udvash-unmesh-ai', g: 'linear-gradient(135deg,#7c3aed,#ec4899)' },
-  { k: 'Development', n: 'Ignite Traders', s: 'Ignite · E-commerce · 2026', u: 'https://ignitetradersbd.com', g: 'linear-gradient(135deg,#f97316,#b91c1c)' },
-  { k: 'Development', n: 'Artist Hub', s: 'Own · Studio hub · 2026', u: 'https://artist-hub-app.vercel.app', g: 'linear-gradient(135deg,#6d5efc,#8b7cff)' },
-  { k: 'Development', n: 'To-Do for macOS', s: 'Own · macOS app · 2026', u: 'project.html?slug=todo-macos', g: 'linear-gradient(135deg,#0ea5e9,#6366f1)' },
-  { k: 'Development', n: 'SecureVault', s: 'Own · App · 2026', u: 'project.html?slug=securevault', g: 'linear-gradient(135deg,#111827,#4b5563)' },
-  { k: 'Development', n: 'Nockout', s: 'Own · App · 2026', u: 'project.html?slug=nockout', g: 'linear-gradient(135deg,#ef4444,#f59e0b)' },
-  { k: 'UI/UX', n: 'Udvash–Unmesh Design System', s: 'Udvash–Unmesh · Design system · 2026', u: 'project-design.html?slug=udvash-unmesh-design-system', g: 'linear-gradient(135deg,#1e3a8a,#06b6d4)' },
-  { k: 'UI/UX', n: 'Bangla Zoom wireframes', s: 'Internal · Wireframes · 2026', u: 'https://wireframes-opal-iota.vercel.app', g: 'linear-gradient(135deg,#6366f1,#22d3ee)' },
-  { k: 'UI/UX', n: 'Education Pro', s: 'UI/UX · Design versions · 2026', u: 'work.html?category=uiux', g: 'linear-gradient(135deg,#059669,#84cc16)' },
-  { k: 'Motion', n: 'Motion project', s: 'Video · template', u: 'project-motion.html', g: 'linear-gradient(135deg,#7c3aed,#ec4899)' },
+  { k: 'Motion', n: "Mixtape", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Splitframe", s: '16 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Popfold", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Thermal", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Keystroke", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Dicebox", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Postmark", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Stitchwork", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Draftline", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Lustre", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Atelier", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Neonworks", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Silverball Titles", s: '30 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Asphalt Lettering", s: '21 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Fernlight Titles", s: '20 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Gambit Hooks", s: '20 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Inkpress Type Kit", s: '20 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Vinylcut Titles", s: '17 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Starchart Captions", s: '12 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Clayworks Titles", s: '10 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Mono Accent Captions", s: '8 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Gumdrop Titles", s: '6 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Petri Lab", s: '6 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Chalkroom Cuts", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Depth Type Transitions", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Editorial Mark Captions", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Glass Notifications", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Light Burst Transitions", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Mono Accent Captions Vol.2", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Reel Hook Stacks", s: '5 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Crema Titles", s: '4 designs · After Effects + Premiere', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Brand Kit Slides", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Chroma Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Doodle Punch Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Launch Keynote Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Launch Promo Kit", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Lumen Logo Sting", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Poster Word Motion", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Prism Logo Reveal", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Retro Tape Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Rush Sport Opener", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Signal Poster Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Soft Focus Titles", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Zine Cut Opener", s: '3 designs · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Chroma Title", s: '1 design · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Gradient Cut Intro", s: '1 design · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Particle Logo (new look)", s: '1 design · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Sport Opener (new look)", s: '1 design · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
+  { k: 'Motion', n: "Typography Titles v2", s: '1 design · Premiere Pro', u: 'work.html?category=motion', g: 'linear-gradient(135deg,#1f1147,#7c3aed)' },
   { k: 'Graphic', n: 'linearterra — stock graphics', s: 'Five marketplaces · since 2020', u: 'shop.html', g: 'linear-gradient(135deg,#a78bfa,#6d5efc)' },
   { k: 'Photography', n: 'Monsoon', s: '2026 · 24 photos', u: 'series.html', g: 'linear-gradient(135deg,#1e293b,#475569)' },
   { k: 'Photography', n: 'Street', s: '2025 · 18 photos', u: 'series.html', g: 'linear-gradient(135deg,#7c2d12,#f59e0b)' },
