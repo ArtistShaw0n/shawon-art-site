@@ -168,7 +168,7 @@ $$('[data-copy]').forEach(function (b) {
    mail client instead, or set endpoint to any other JSON form service.
    The form never claims "Sent" unless something was actually sent. */
 window.CONTACT = {
-  to: 'shawon221b@gmail.com',
+  to: 'linearterra@gmail.com',
   service: 'formsubmit',
   endpoint: ''                 /* set to override the service entirely */
 };
